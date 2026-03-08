@@ -3,6 +3,9 @@ import { createAdminClient, canAdmin } from '@/lib/supabase-admin'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { textToHtml } from '@/lib/format'
+import { Resend } from 'resend'
+
+const resend = new Resend(process.env.RESEND_API_KEY)
 
 async function getAuthUser() {
   const cookieStore = await cookies()
@@ -12,7 +15,7 @@ async function getAuthUser() {
     {
       cookies: {
         getAll() { return cookieStore.getAll() },
-        setAll() {},
+        setAll() { },
       },
     }
   )
@@ -62,12 +65,21 @@ export async function PUT(req: NextRequest) {
   const admin = createAdminClient()
 
   if (action === 'publish') {
+    const { data: article } = await admin.from('articles').select('title, author, contact_email').eq('id', id).single()
     const { error } = await admin.from('articles').update({
       ...fields,
       content: textToHtml(fields.content),
       status: 'approved',
     }).eq('id', id)
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (article?.contact_email) {
+      await resend.emails.send({
+        from: 'SHIFT <noreply@shift-journal.org>',
+        to: article.contact_email,
+        subject: '您的投稿已发布',
+        html: `<p>您好，</p><p>您投稿的《${article.title}》已通过审核并正式发布。感谢您对 Shift 的支持！</p>`,
+      })
+    }
     return NextResponse.json({ success: true })
   }
 
@@ -82,8 +94,17 @@ export async function PUT(req: NextRequest) {
   }
 
   if (action === 'reject') {
+    const { data: article } = await admin.from('articles').select('title, author, contact_email').eq('id', id).single()
     const { error } = await admin.from('articles').update({ status: 'rejected' }).eq('id', id)
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (article?.contact_email) {
+      await resend.emails.send({
+        from: 'SHIFT <noreply@shift-journal.org>',
+        to: article.contact_email,
+        subject: '您的投稿审核结果',
+        html: `<p>您好，</p><p>感谢您向 SHIFT 投稿《${article.title}》。经审核，本次投稿暂未通过。欢迎您继续投稿！</p>`,
+      })
+    }
     return NextResponse.json({ success: true })
   }
 
