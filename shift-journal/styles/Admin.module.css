@@ -241,3 +241,51 @@
   text-decoration: none;
   font-size: 0.9rem;
 }
+
+.reviewSummary {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #f7f9fb;
+  border: 1px solid #e6ebf0;
+  border-radius: 8px;
+}
+
+.reviewSummaryTitle {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.reviewCommentTitle {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.reviewCommentList {
+  margin-top: 6px;
+}
+
+.reviewCommentItem {
+  margin: 4px 0;
+  font-size: 0.85rem;
+  color: #555;
+  line-height: 1.5;
+}
+
+.reviewCommentEmpty {
+  margin: 6px 0 2px;
+  font-size: 0.8rem;
+  color: #999;
+  font-style: italic;
+}
+
+.reviewApprove {
+  color: #27ae60;
+  font-weight: 600;
+}
+
+.reviewReject {
+  color: #e74c3c;
+  font-weight: 600;
+}

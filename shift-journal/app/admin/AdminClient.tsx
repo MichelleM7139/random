@@ -13,6 +13,8 @@ type Notice = {
   created_at: string
 }
 
+const REQUIRED_APPROVALS = 4
+
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<'articles' | 'notices'>('articles')
 
@@ -273,6 +275,7 @@ export default function AdminPage() {
                 const reviews = reviewMap[item.id] || []
                 const approveCount = reviews.filter((r) => r.vote === 'approve').length
                 const rejectCount = reviews.filter((r) => r.vote === 'reject').length
+                const commentReviews = reviews.filter((r) => (r.comment || '').trim().length > 0)
 
                 return (
                   <div key={item.id} className={s.articleItem}>
@@ -283,13 +286,33 @@ export default function AdminPage() {
                           作者: {item.author} | {item.type === 'paper' ? '论文' : '非论文'} | 时间: {new Date(item.created_at).toLocaleString()}
                           {reviews.length > 0 && (
                             <span style={{ fontSize: '0.8rem', color: '#666' }}>
-                              {' '}| 投票: <span style={{ color: '#27ae60' }}>{approveCount} 赞成</span> / <span style={{ color: '#e74c3c' }}>{rejectCount} 反对</span>
+                              {' '}| 赞成进度: <span style={{ color: '#27ae60', fontWeight: 600 }}>{approveCount}/{REQUIRED_APPROVALS}</span> | <span style={{ color: '#27ae60' }}>{approveCount} 赞成</span> / <span style={{ color: '#e74c3c' }}>{rejectCount} 反对</span>
                             </span>
                           )}
                         </p>
                         {item.file_url && (
                           <a className={s.fileLink} href={extractUrl(item.file_url)} target="_blank" rel="noopener noreferrer">&#128194; 查看原稿文件</a>
                         )}
+                        <div className={s.reviewSummary}>
+                          <div className={s.reviewSummaryTitle}>
+                            审稿进度：<span className={s.reviewApprove}>{approveCount}</span>/{REQUIRED_APPROVALS} 赞成，<span className={s.reviewReject}>{rejectCount}</span> 反对
+                          </div>
+                          <div className={s.reviewCommentTitle}>评语：</div>
+                          {commentReviews.length === 0 ? (
+                            <p className={s.reviewCommentEmpty}>暂无评语</p>
+                          ) : (
+                            <div className={s.reviewCommentList}>
+                              {commentReviews.map((r) => (
+                                <p key={r.id} className={s.reviewCommentItem}>
+                                  <span className={r.vote === 'approve' ? s.reviewApprove : s.reviewReject}>
+                                    [{r.vote === 'approve' ? '赞成' : '反对'}]
+                                  </span>{' '}
+                                  {r.comment}
+                                </p>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       </div>
                       <div className={s.btnGroup}>
                         <button className={`${s.btn} ${s.btnEdit}`} onClick={() => openEditor(item)}>编辑发布</button>
